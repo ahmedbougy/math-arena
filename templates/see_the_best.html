@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Top 10 Leaderboard — Math Arena{% endblock %}
+
+{% block extra_css %}
+.board-header {
+  text-align: center;
+  max-width: 620px;
+  margin: 0 auto 2rem;
+}
+
+.board-header h1 {
+  font-size: clamp(1.9rem, 4vw, 2.7rem);
+  font-weight: 800;
+  margin-bottom: 0.5rem;
+}
+
+.board-header p {
+  color: var(--text-muted);
+}
+
+.lb-table-wrap {
+  max-width: 860px;
+  margin: 0 auto;
+  overflow-x: auto;
+}
+
+.lb-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 0.65rem;
+}
+
+.lb-table th {
+  text-align: left;
+  padding: 0.4rem 1.1rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.lb-row {
+  background: var(--bg-card);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.lb-row:hover {
+  transform: scale(1.01);
+  background: var(--bg-card-hover);
+}
+
+.lb-row td {
+  padding: 1rem 1.1rem;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle;
+}
+
+.lb-row td:first-child {
+  border-left: 1px solid var(--border-subtle);
+  border-top-left-radius: 15px;
+  border-bottom-left-radius: 15px;
+}
+
+.lb-row td:last-child {
+  border-right: 1px solid var(--border-subtle);
+  border-top-right-radius: 15px;
+  border-bottom-right-radius: 15px;
+}
+
+.rank-1 td { border-color: rgba(250, 204, 21, 0.45) !important; background: rgba(250, 204, 21, 0.08); }
+.rank-2 td { border-color: rgba(203, 213, 225, 0.4) !important; background: rgba(203, 213, 225, 0.06); }
+.rank-3 td { border-color: rgba(251, 146, 60, 0.4) !important; background: rgba(251, 146, 60, 0.07); }
+
+.me-tag {
+  margin-left: 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(34, 211, 238, 0.16);
+  color: var(--accent-cyan);
+  border: 1px solid rgba(34, 211, 238, 0.35);
+}
+{% endblock %}
+
+{% block content %}
+<div class="board-header">
+  <div class="pill" style="margin-bottom: 0.75rem;">🏆 HALL OF FAME</div>
+  <h1>Top 10 <span class="gradient-text">Math Champions</span></h1>
+  <p>Ranked by highest total score, with earlier registration breaking ties.</p>
+</div>
+
+<div class="lb-table-wrap">
+  {% if top_ten %}
+    <table class="lb-table">
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Player</th>
+          <th>Study Year</th>
+          <th>Level</th>
+          <th>Score</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for player in top_ten %}
+          {% set rank = loop.index %}
+          <tr class="lb-row {% if rank <= 3 %}rank-{{ rank }}{% endif %}">
+            <td class="mono" style="font-weight: 700; font-size: 1.05rem;">
+              {% if rank == 1 %}🥇 #1
+              {% elif rank == 2 %}🥈 #2
+              {% elif rank == 3 %}🥉 #3
+              {% else %}#{{ rank }}
+              {% endif %}
+            </td>
+            <td style="font-weight: 700;">
+              {{ player.username }}
+              {% if current_user.is_authenticated and player.id == current_user.id %}
+                <span class="me-tag">YOU</span>
+              {% endif %}
+            </td>
+            <td class="mono" style="color: #c4b5fd;">{{ player.study_year }}</td>
+            <td class="mono" style="color: var(--accent-cyan);">LVL {{ player.level }}</td>
+            <td class="mono" style="font-weight: 700; color: var(--accent-emerald); font-size: 1.08rem;">
+              {{ player.score }} pts
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="glass-card" style="text-align: center;">
+      <p style="color: var(--text-muted); margin-bottom: 1rem;">No players on the board yet. Be the first to claim #1!</p>
+      <a href="{{ url_for('play') }}" class="btn btn-primary" data-sound="click">Start Playing</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

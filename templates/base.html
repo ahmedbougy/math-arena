@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Math Arena{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --bg-card: rgba(17, 25, 46, 0.72);
+      --bg-card-hover: rgba(24, 35, 64, 0.9);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-glow: rgba(99, 102, 241, 0.5);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --accent-cyan: #22d3ee;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --shadow-glow: 0 20px 50px -12px rgba(79, 70, 229, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      line-height: 1.6;
+    }
+
+    /* Animated Mathematical Grid & Ambient Orbs */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      background-image:
+        linear-gradient(to right, rgba(99, 102, 241, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(34, 211, 238, 0.05) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(circle at 50% 30%, black 35%, transparent 85%);
+    }
+
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(95px);
+      z-index: -2;
+      pointer-events: none;
+      animation: floatOrb 14s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 420px;
+      height: 420px;
+      background: rgba(99, 102, 241, 0.22);
+      top: -120px;
+      left: -100px;
+    }
+
+    .orb-2 {
+      width: 380px;
+      height: 380px;
+      background: rgba(34, 211, 238, 0.16);
+      bottom: -120px;
+      right: -80px;
+      animation-delay: -5s;
+    }
+
+    .orb-3 {
+      width: 260px;
+      height: 260px;
+      background: rgba(16, 185, 129, 0.12);
+      top: 45%;
+      left: 55%;
+      animation-delay: -9s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(35px, -25px) scale(1.08); }
+    }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(16px);
+      background: rgba(7, 11, 20, 0.78);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 1.05rem;
+      background: linear-gradient(135deg, var(--primary), var(--accent-cyan));
+      color: #070b14;
+      box-shadow: 0 0 24px rgba(99, 102, 241, 0.45);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 0.5rem 0.85rem;
+      border-radius: 10px;
+      transition: all 0.22s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .sound-btn {
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 0.48rem 0.8rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s ease;
+    }
+
+    .sound-btn:hover {
+      border-color: var(--accent-cyan);
+      transform: translateY(-1px);
+    }
+
+    /* Main Container & Entrance Animation */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2.2rem 1.5rem 4rem;
+      animation: pageEnter 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes pageEnter {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Glass Card */
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      padding: 2rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(129, 140, 248, 0.35);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.96rem;
+      padding: 0.82rem 1.45rem;
+      border-radius: 13px;
+      transition: all 0.22s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #4338ca);
+      color: #fff;
+      box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.5);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px -5px rgba(99, 102, 241, 0.7);
+      filter: brightness(1.06);
+    }
+
+    .btn-cyan {
+      background: linear-gradient(135deg, #06b6d4, #2563eb);
+      color: #fff;
+      box-shadow: 0 10px 25px -5px rgba(34, 211, 238, 0.38);
+    }
+
+    .btn-cyan:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.07);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .btn-danger-soft {
+      background: rgba(244, 63, 94, 0.14);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.3);
+    }
+
+    .btn-danger-soft:hover {
+      background: rgba(244, 63, 94, 0.24);
+    }
+
+    /* Flash Messages */
+    .flash-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .flash {
+      padding: 0.95rem 1.2rem;
+      border-radius: 14px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid transparent;
+      animation: slideDown 0.3s ease;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .flash-success {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+
+    .flash-danger {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.35);
+      color: #fda4af;
+      animation: shake 0.38s ease;
+    }
+
+    .flash-info {
+      background: rgba(34, 211, 238, 0.14);
+      border-color: rgba(34, 211, 238, 0.35);
+      color: #67e8f9;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 0.45rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(8, 13, 25, 0.75);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.96rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.18);
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #ffffff 15%, var(--accent-cyan) 55%, #a5b4fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    {% block extra_css %}{% endblock %}
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="{{ url_for('home') }}" class="brand" data-sound="click">
+        <span class="brand-badge">∑</span>
+        <span>Math Arena</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="{{ url_for('home') }}" class="nav-link" data-sound="click">Home</a>
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('dashboard') }}" class="nav-link" data-sound="click">Dashboard</a>
+          <a href="{{ url_for('play') }}" class="nav-link" data-sound="click">Play</a>
+          <a href="{{ url_for('see_the_best') }}" class="nav-link" data-sound="click">Leaderboard</a>
+          <a href="{{ url_for('info') }}" class="nav-link" data-sound="click">Info</a>
+          <a href="{{ url_for('logout') }}" class="btn btn-danger-soft" style="padding: 0.45rem 0.9rem; font-size: 0.85rem;" data-sound="click">Logout</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="nav-link" data-sound="click">Login</a>
+          <a href="{{ url_for('register') }}" class="btn btn-primary" style="padding: 0.48rem 0.95rem; font-size: 0.88rem;" data-sound="click">Join Arena</a>
+        {% endif %}
+        <button type="button" id="soundToggle" class="sound-btn" title="Toggle Sound Effects">
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel">SFX On</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-list" id="flashContainer">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}" data-flash-category="{{ category }}">
+              <span>{{ message }}</span>
+              <span class="mono" style="font-size: 0.8rem; opacity: 0.8;">{{ category|upper }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <script>
+    // Pure Web Audio API Sound Synthesizer (Zero external audio dependencies)
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = localStorage.getItem('math_arena_sfx') !== 'off';
+
+      function getCtx() {
+        if (!ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) ctx = new AudioContext();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function tone(freq, duration = 0.12, type = 'sine', gainVal = 0.08, delay = 0, slideTo = null) {
+        if (!enabled) return;
+        const audioCtx = getCtx();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(gainVal, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      return {
+        click() {
+          tone(580, 0.065, 'triangle', 0.06, 0, 760);
+        },
+        select() {
+          tone(460, 0.07, 'sine', 0.055, 0, 620);
+        },
+        correct() {
+          tone(523.25, 0.12, 'triangle', 0.09, 0);
+          tone(659.25, 0.12, 'triangle', 0.09, 0.09);
+          tone(783.99, 0.22, 'triangle', 0.1, 0.18);
+        },
+        wrong() {
+          tone(230, 0.16, 'sawtooth', 0.07, 0, 165);
+          tone(175, 0.2, 'sawtooth', 0.065, 0.12, 130);
+        },
+        levelUp() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((n, idx) => {
+            tone(n, 0.16, 'triangle', 0.09, idx * 0.09);
+          });
+        },
+        isEnabled() {
+          return enabled;
+        },
+        toggle() {
+          enabled = !enabled;
+          localStorage.setItem('math_arena_sfx', enabled ? 'on' : 'off');
+          if (enabled) this.click();
+          return enabled;
+        }
+      };
+    })();
+
+    const toggleBtn = document.getElementById('soundToggle');
+    const soundIcon = document.getElementById('soundIcon');
+    const soundLabel = document.getElementById('soundLabel');
+
+    function syncSoundUI() {
+      const on = SoundFX.isEnabled();
+      soundIcon.textContent = on ? '🔊' : '🔇';
+      soundLabel.textContent = on ? 'SFX On' : 'Muted';
+    }
+    syncSoundUI();
+
+    toggleBtn.addEventListener('click', () => {
+      SoundFX.toggle();
+      syncSoundUI();
+    });
+
+    document.addEventListener('click', (e) => {
+      const trigger = e.target.closest('[data-sound="click"]');
+      if (trigger) SoundFX.click();
+    });
+
+    // Play audio feedback automatically when a flash banner arrives after form redirect
+    window.addEventListener('DOMContentLoaded', () => {
+      const flashes = document.querySelectorAll('[data-flash-category]');
+      flashes.forEach((el) => {
+        const cat = el.dataset.flashCategory;
+        const msg = el.textContent.toLowerCase();
+        if (cat === 'success' && msg.includes('next level')) {
+          SoundFX.levelUp();
+        } else if (cat === 'success') {
+          SoundFX.correct();
+        } else if (cat === 'danger') {
+          SoundFX.wrong();
+        }
+      });
+    });
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

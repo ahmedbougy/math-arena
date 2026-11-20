@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Sign In — Math Arena{% endblock %}
+
+{% block extra_css %}
+.auth-wrapper {
+  max-width: 440px;
+  margin: 1.2rem auto;
+}
+.auth-header {
+  text-align: center;
+  margin-bottom: 1.6rem;
+}
+.auth-header h1 {
+  font-size: 1.85rem;
+  font-weight: 800;
+  margin-bottom: 0.4rem;
+}
+.auth-header p {
+  color: var(--text-muted);
+  font-size: 0.94rem;
+}
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="glass-card">
+    <div class="auth-header">
+      <div class="pill" style="margin-bottom: 0.75rem;">WELCOME BACK</div>
+      <h1>Sign In to <span class="gradient-text">Math Arena</span></h1>
+      <p>Pick up right where you left off and protect your streak.</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('login') }}">
+      <div class="form-group">
+        <label class="form-label" for="username">Username</label>
+        <input
+          type="text"
+          id="username"
+          name="username"
+          class="form-control"
+          placeholder="Enter your username"
+          required
+          autofocus
+        />
+      </div>
+
+      <div class="form-group" style="margin-bottom: 1.5rem;">
+        <label class="form-label" for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          class="form-control"
+          placeholder="Enter your password"
+          required
+        />
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%;" data-sound="click">
+        Sign In
+      </button>
+    </form>
+
+    <p style="text-align: center; color: var(--text-muted); font-size: 0.9rem; margin-top: 1.35rem;">
+      New to Math Arena?
+      <a href="{{ url_for('register') }}" style="color: var(--accent-cyan); text-decoration: none; font-weight: 700;" data-sound="click">
+        Create an account
+      </a>
+    </p>
+  </div>
+</div>
+{% endblock %}

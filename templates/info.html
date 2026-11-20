@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}My Info - Math Arena{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-body p-4">
+        <h3 class="mb-4">Account Information</h3>
+        <ul class="list-group list-group-flush fs-5">
+            <li class="list-group-item"><strong>ID:</strong> {{ current_user.id }}</li>
+            <li class="list-group-item"><strong>Username:</strong> {{ current_user.username }}</li>
+            <li class="list-group-item"><strong>Study Year:</strong> {{ current_user.study_year }}</li>
+            <li class="list-group-item"><strong>Current Level:</strong> {{ current_user.level }}</li>
+            <li class="list-group-item"><strong>Total Points:</strong> {{ current_user.score }}</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

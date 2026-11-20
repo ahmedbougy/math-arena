@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Math Arena{% endblock %}
+
+{% block extra_css %}
+.dash-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.75rem;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.15rem;
+  margin-bottom: 1.8rem;
+}
+
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  padding: 1.35rem;
+  transition: transform 0.22s ease, border-color 0.22s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-glow);
+}
+
+.stat-label {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.45rem;
+  font-weight: 700;
+}
+
+.stat-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.action-panel {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  gap: 1.4rem;
+}
+
+.quick-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+@media (max-width: 900px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .action-panel { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 520px) {
+  .stats-grid { grid-template-columns: 1fr; }
+}
+{% endblock %}
+
+{% block content %}
+<div class="dash-top">
+  <div>
+    <div class="pill" style="margin-bottom: 0.5rem;">PLAYER COMMAND CENTER</div>
+    <h1 style="font-size: clamp(1.7rem, 3.5vw, 2.35rem); font-weight: 800;">
+      Welcome back, <span class="gradient-text">{{ current_user.username }}</span>
+    </h1>
+  </div>
+  <a href="{{ url_for('play') }}" class="btn btn-cyan" data-sound="click">
+    ▶ Start / Resume Match
+  </a>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Current Level</div>
+    <div class="stat-value" style="color: var(--accent-cyan);">LVL {{ current_user.level }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Score</div>
+    <div class="stat-value" style="color: var(--accent-emerald);">{{ current_user.score }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Study Year</div>
+    <div class="stat-value" style="color: #c4b5fd;">{{ current_user.study_year }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Solved Questions</div>
+    <div class="stat-value" style="color: var(--accent-amber);">{{ current_user.progress|length }}</div>
+  </div>
+</div>
+
+<div class="action-panel">
+  <div class="glass-card">
+    <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.6rem;">Next Challenge Briefing</h2>
+    <p style="color: var(--text-muted); margin-bottom: 1.25rem;">
+      Each correct answer at <strong style="color:#fff;">Level {{ current_user.level }}</strong> awards
+      <span class="mono" style="color: var(--accent-emerald); font-weight: 700;">+{{ 5 * current_user.level }} pts</span>.
+      Complete all remaining questions in your level to advance automatically.
+    </p>
+    <a href="{{ url_for('play') }}" class="btn btn-primary" data-sound="click">
+      Jump Into Question →
+    </a>
+  </div>
+
+  <div class="glass-card">
+    <h2 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 0.85rem;">Quick Navigation</h2>
+    <div class="quick-links">
+      <a href="{{ url_for('see_the_best') }}" class="btn btn-ghost" style="justify-content: flex-start;" data-sound="click">
+        🏆 View Top 10 Leaderboard
+      </a>
+      <a href="{{ url_for('info') }}" class="btn btn-ghost" style="justify-content: flex-start;" data-sound="click">
+        📘 Arena Rules &amp; Scoring Info
+      </a>
+      <a href="{{ url_for('logout') }}" class="btn btn-danger-soft" style="justify-content: flex-start;" data-sound="click">
+        🚪 Sign Out
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

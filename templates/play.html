@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block title %}Level {{ current_user.level }} Challenge — Math Arena{% endblock %}
+
+{% block extra_css %}
+.arena-shell {
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+.hud-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.hud-chip {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  padding: 0.5rem 0.95rem;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.question-box {
+  background: linear-gradient(155deg, rgba(23, 34, 62, 0.88), rgba(11, 17, 32, 0.92));
+  border: 1px solid rgba(129, 140, 248, 0.35);
+  border-radius: 22px;
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow-glow);
+}
+
+.question-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  color: var(--accent-cyan);
+  margin-bottom: 0.7rem;
+}
+
+.question-text {
+  font-size: clamp(1.25rem, 2.6vw, 1.65rem);
+  font-weight: 700;
+  line-height: 1.45;
+  color: #ffffff;
+}
+
+.options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-bottom: 1.5rem;
+}
+
+.option-radio {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.option-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.05rem 1.25rem;
+  border-radius: 16px;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-subtle);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.option-card:hover {
+  background: var(--bg-card-hover);
+  border-color: rgba(34, 211, 238, 0.5);
+  transform: translateX(4px);
+}
+
+.option-radio:checked + .option-card {
+  background: rgba(99, 102, 241, 0.2);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
+}
+
+.option-key {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 0.9rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.option-radio:checked + .option-card .option-key {
+  background: var(--accent-cyan);
+  color: #070b14;
+  border-color: var(--accent-cyan);
+}
+
+.option-label {
+  font-size: 1.03rem;
+  font-weight: 600;
+}
+
+.submit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+{% endblock %}
+
+{% block content %}
+{% set letters = ['A', 'B', 'C', 'D', 'E', 'F'] %}
+<div class="arena-shell">
+  <div class="hud-bar">
+    <div class="hud-chip">
+      <span>🎯 Level</span>
+      <span class="mono" style="color: var(--accent-cyan);">{{ current_user.level }}</span>
+    </div>
+    <div class="hud-chip">
+      <span>📚 Year</span>
+      <span class="mono" style="color: #c4b5fd;">{{ current_user.study_year }}</span>
+    </div>
+    <div class="hud-chip">
+      <span>⚡ Reward</span>
+      <span class="mono" style="color: var(--accent-emerald);">+{{ 5 * current_user.level }} pts</span>
+    </div>
+    <div class="hud-chip">
+      <span>🏆 Score</span>
+      <span class="mono" style="color: var(--accent-amber);">{{ current_user.score }}</span>
+    </div>
+  </div>
+
+  <div class="question-box">
+    <div class="question-meta">CHALLENGE #{{ question.id }} • SELECT THE BEST ANSWER</div>
+    <div class="question-text">{{ question.text }}</div>
+  </div>
+
+  <form method="POST" action="{{ url_for('play') }}" id="playForm">
+    <div class="options-list">
+      {% for option in options %}
+        {% set idx = loop.index0 %}
+        <div>
+          <input
+            type="radio"
+            id="opt_{{ idx }}"
+            name="answer"
+            value="{{ option }}"
+            class="option-radio"
+            required
+          >
+          <label for="opt_{{ idx }}" class="option-card" data-sound="select">
+            <span class="option-key">{{ letters[idx] if idx < letters|length else loop.index }}</span>
+            <span class="option-label">{{ option }}</span>
+          </label>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="submit-row">
+      <a href="{{ url_for('dashboard') }}" class="btn btn-ghost" data-sound="click">← Back to Dashboard</a>
+      <button type="submit" class="btn btn-cyan" id="submitAnswerBtn">
+        Submit Answer ✓
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.querySelectorAll('[data-sound="select"]').forEach((lbl) => {
+    lbl.addEventListener('click', () => SoundFX.select());
+  });
+
+  document.getElementById('playForm').addEventListener('submit', () => {
+    const btn = document.getElementById('submitAnswerBtn');
+    btn.disabled = true;
+    btn.textContent = 'Checking...';
+    SoundFX.click();
+  });
+</script>
+{% endblock %}
