@@ -76,7 +76,7 @@
       Welcome back, <span class="gradient-text">{{ current_user.username }}</span>
     </h1>
   </div>
-  <a href="{{ url_for('play') }}" class="btn btn-cyan" data-sound="click">
+  <a href="{{ url_for('game.play') }}" class="btn btn-cyan" data-sound="click">
     ▶ Start / Resume Match
   </a>
 </div>
@@ -108,7 +108,7 @@
       <span class="mono" style="color: var(--accent-emerald); font-weight: 700;">+{{ 5 * current_user.level }} pts</span>.
       Complete all remaining questions in your level to advance automatically.
     </p>
-    <a href="{{ url_for('play') }}" class="btn btn-primary" data-sound="click">
+    <a href="{{ url_for('game.play') }}" class="btn btn-primary" data-sound="click">
       Jump Into Question →
     </a>
   </div>
@@ -116,13 +116,13 @@
   <div class="glass-card">
     <h2 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 0.85rem;">Quick Navigation</h2>
     <div class="quick-links">
-      <a href="{{ url_for('see_the_best') }}" class="btn btn-ghost" style="justify-content: flex-start;" data-sound="click">
+      <a href="{{ url_for('leaderboard.see_the_best') }}" class="btn btn-ghost" style="justify-content: flex-start;" data-sound="click">
         🏆 View Top 10 Leaderboard
       </a>
-      <a href="{{ url_for('info') }}" class="btn btn-ghost" style="justify-content: flex-start;" data-sound="click">
+      <a href="{{ url_for('main.info') }}" class="btn btn-ghost" style="justify-content: flex-start;" data-sound="click">
         📘 Arena Rules &amp; Scoring Info
       </a>
-      <a href="{{ url_for('logout') }}" class="btn btn-danger-soft" style="justify-content: flex-start;" data-sound="click">
+      <a href="{{ url_for('auth.logout') }}" class="btn btn-danger-soft" style="justify-content: flex-start;" data-sound="click">
         🚪 Sign Out
       </a>
     </div>
