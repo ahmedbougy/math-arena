@@ -1,6 +1,6 @@
 from flask import Flask
 from .extensions import db, login_manager, migrate
-from config import DevelopmentConfig
+from config import DevelopmentConfig, ProductionConfig
 
 from .blueprints.auth import auth_bp
 from .blueprints.auth import routes 
@@ -14,12 +14,27 @@ from .blueprints.leaderboard import routes
 from .models import User, Question
 from . import models
 from .commands import seed_db
+import os
 
-def create_app(config_class=DevelopmentConfig):
+def create_app(config_class=None):
+    if config_class is None:
+        if os.getenv('DATABASE_URL'):
+            config_class = ProductionConfig
+        else:
+            config_class = DevelopmentConfig
+
     app = Flask(__name__)
     
     # 1. الإعدادات
     app.config.from_object(config_class)
+    # اعداد الرابط
+    @property
+    def SQLALCHEMY_DATABASE_URI(self):
+        uri = os.getenv('DATABASE_URL')
+        if uri and (uri.startswith("postgres://") or uri.startswith("postgresql://")):
+            uri = uri.replace("postgres://", "postgresql+psycopg://", 1).replace("postgresql://", "postgresql+psycopg://", 1)
+        return uri
+
     
     # 2. تهيئة الإضافات
     db.init_app(app)

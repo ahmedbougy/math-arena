@@ -14,3 +14,5 @@ RUN chmod +x entrypoint.sh
 
 CMD ["./entrypoint.sh"]
 VOLUME ["/app/data"]
+
+RUN mkdir -p /app/data
