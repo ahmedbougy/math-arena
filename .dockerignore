@@ -4,3 +4,12 @@ __pycache__/
 tests/
 *.db
 .env
+.git/
+.github/
+.git
+.gitignore
+README.md
+*.md
+Dockerfile
+.dockerignore
+Procfile

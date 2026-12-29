@@ -17,9 +17,14 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.13'
+          cache: 'pip'
+
 
       - name: Install dependencies
         run: pip install -r requirements.txt pytest
 
       - name: Run tests
-        run: pytest
+        run: pytest -v
+
+      - name: Build Docker image
+        run: docker build -t math-arena:ci .

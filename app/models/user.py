@@ -25,3 +25,5 @@ class UserProgress(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
     question_id = db.Column(db.Integer, db.ForeignKey('question.id'), nullable=False)
     user = db.relationship('User', backref='progress')
+    #في المشاريع الحديثة مع SQLAlchemy يُفضَّل غالباً استخدام back_populates بدل backref
+
